@@ -33,11 +33,20 @@ button{font-family:inherit; cursor:pointer;}
 #app{max-width:480px; margin:0 auto; background:var(--bg); min-height:100dvh; display:flex; flex-direction:column; box-shadow:0 0 0 1px var(--line);}
 main{flex:1; padding:16px 16px 128px;}
 .view{display:none;}
-.view.active{display:block; animation:viewIn .22s ease;}
-@keyframes viewIn{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+.view.active{display:block;}
+.view.active.anim-fade{animation:viewIn .25s ease;}
+.view.active.anim-next{animation:viewNext .3s cubic-bezier(.22,.9,.3,1);}
+.view.active.anim-prev{animation:viewPrev .3s cubic-bezier(.22,.9,.3,1);}
+.view.active.anim-up{animation:viewUp .32s cubic-bezier(.22,.9,.3,1);}
+@keyframes viewIn{from{opacity:0;} to{opacity:1;}}
+@keyframes viewNext{from{opacity:0; transform:translateX(34px);} to{opacity:1; transform:none;}}
+@keyframes viewPrev{from{opacity:0; transform:translateX(-34px);} to{opacity:1; transform:none;}}
+@keyframes viewUp{from{opacity:0; transform:translateY(22px) scale(.985);} to{opacity:1; transform:none;}}
+@keyframes fadeIn{from{opacity:0;} to{opacity:1;}}
+@keyframes qIn{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:none;}}
+.q-anim{animation:qIn .28s ease both;}
 @media (prefers-reduced-motion: reduce){
-  .view.active{animation:none;}
-  *{transition:none !important;}
+  *{animation:none !important; transition:none !important;}
 }
 
 /* ---------- Top bar ---------- */
@@ -257,15 +266,63 @@ h2{font-size:19px; font-weight:900; margin:0 0 6px;}
 .empty-state{text-align:center; padding:34px 10px; color:var(--ink-soft); font-weight:700;}
 .empty-state .es-icon{width:76px; height:76px; margin:0 auto 12px; border-radius:50%; background:#f2fde9; color:var(--green-dark); display:flex; align-items:center; justify-content:center;}
 .empty-state .es-icon svg{width:38px; height:38px;}
+
+/* ---------- Splash / loading ---------- */
+#splash{position:fixed; inset:0; z-index:200; background:var(--bg); display:flex; align-items:center; justify-content:center; transition:transform .45s cubic-bezier(.7,0,.3,1);}
+#splash.hide{transform:translateY(-100%); pointer-events:none;}
+.splash-inner{text-align:center; padding:20px;}
+.splash-mark{width:84px; height:84px; margin:0 auto; border-radius:22px; background:var(--green); border-bottom:7px solid var(--green-dark); color:#fff; font-size:44px; font-weight:900; display:flex; align-items:center; justify-content:center; animation:splashPop .55s cubic-bezier(.34,1.5,.44,1) both;}
+@keyframes splashPop{from{transform:scale(.4); opacity:0;} to{transform:scale(1); opacity:1;}}
+.splash-title{font-size:30px; font-weight:900; letter-spacing:.5px; margin-top:16px; animation:fadeIn .4s ease .15s both;}
+.splash-title b{color:var(--green-dark);}
+.splash-bar{width:180px; height:10px; background:var(--line); border-radius:999px; margin:18px auto 0; overflow:hidden;}
+.splash-fill{height:100%; width:0; background:var(--green); border-radius:999px; animation:splashLoad .75s ease .1s forwards;}
+@keyframes splashLoad{from{width:0;} to{width:100%;}}
+.splash-sub{color:var(--ink-soft); font-weight:800; margin:12px 0 0; animation:fadeIn .4s ease .3s both;}
+
+/* ---------- Entrance & micro motion ---------- */
+.node-wrap{animation:fadeIn .4s ease backwards;}
+.node{animation:nodePop .5s cubic-bezier(.34,1.45,.44,1) backwards;}
+@keyframes nodePop{from{transform:scale(.55);} to{transform:scale(1);}}
+.opt{animation:optIn .3s ease backwards;}
+@keyframes optIn{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:none;}}
+.flash-wrap.card-in{animation:cardIn .32s ease;}
+@keyframes cardIn{from{opacity:0; transform:translateX(26px);} to{opacity:1; transform:none;}}
+.result{animation:resultIn .45s cubic-bezier(.22,.9,.3,1) both;}
+@keyframes resultIn{from{opacity:0; transform:translateY(12px) scale(.96);} to{opacity:1; transform:none;}}
+.result .stat-box{animation:qIn .4s ease backwards;}
+.result .stat-box:nth-child(2){animation-delay:.09s;}
+.modal-backdrop.show{animation:fadeIn .2s ease;}
+.btn{transition:transform .07s ease, border-bottom-width .07s ease, background-color .15s ease, opacity .15s ease;}
+.opt{transition:transform .07s ease, border-bottom-width .07s ease, background-color .15s ease, border-color .15s ease, color .15s ease;}
+.node{transition:transform .07s ease, border-bottom-width .07s ease;}
+.icon-btn{transition:background-color .15s ease, transform .1s ease;}
+.icon-btn:active{transform:scale(.92);}
+.chip-btn{transition:border-color .15s ease, background-color .15s ease, color .15s ease, transform .1s ease;}
+.chip-btn:active{transform:scale(.95);}
+.seg button{transition:background-color .2s ease, color .2s ease, box-shadow .2s ease;}
+.nav-btn{transition:color .2s ease, background-color .2s ease;}
+.nav-btn svg{transition:transform .15s ease;}
+.nav-btn:active svg{transform:scale(.82);}
+.text-input{transition:border-color .15s ease;}
+.timer-fill{transition:width .12s linear, background-color .3s ease;}
 .hidden{display:none !important;}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true">
+  <div class="splash-inner">
+    <div class="splash-mark">L</div>
+    <div class="splash-title">LCC&nbsp;<b>QUEST</b></div>
+    <div class="splash-bar"><div class="splash-fill"></div></div>
+    <p class="splash-sub">Siapin otak kamu, soalnya udah nunggu.</p>
+  </div>
+</div>
 <div id="app">
   <header class="topbar">
     <div class="logo"><span class="logo-mark">L</span><span>LCC&nbsp;<b>QUEST</b></span></div>
     <div class="spacer"></div>
-    <div class="xp-pill" title="Total XP lu">
+    <div class="xp-pill" title="Total XP kamu">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 9.5h-6.5L13 2z"/></svg>
       <span id="xpTop">0</span>&nbsp;XP
     </div>
@@ -308,7 +365,7 @@ h2{font-size:19px; font-weight:900; margin:0 0 6px;}
         <p class="q-text" id="quizQ"></p>
         <div class="options" id="quizOptions"></div>
         <div class="type-zone hidden" id="quizTypeZone">
-          <input class="text-input" id="quizInput" type="text" autocomplete="off" autocapitalize="off" placeholder="Ketik jawaban lu di sini" aria-label="Ketik jawaban" />
+          <input class="text-input" id="quizInput" type="text" autocomplete="off" autocapitalize="off" placeholder="Ketik jawaban kamu di sini" aria-label="Ketik jawaban" />
           <button class="btn btn-green" id="quizCheckBtn">Cek Jawaban</button>
         </div>
         <div class="feedback" id="quizFeedback" role="status"></div>
@@ -352,7 +409,7 @@ h2{font-size:19px; font-weight:900; margin:0 0 6px;}
         <p class="q-cat" id="ftCat"></p>
         <p class="q-text" id="ftQuestion" style="font-size:19px;"></p>
         <div class="type-zone">
-          <input class="text-input" id="ftInput" type="text" autocomplete="off" autocapitalize="off" placeholder="Ketik jawaban lu di sini" aria-label="Ketik jawaban hafalan" />
+          <input class="text-input" id="ftInput" type="text" autocomplete="off" autocapitalize="off" placeholder="Ketik jawaban kamu di sini" aria-label="Ketik jawaban hafalan" />
           <button class="btn btn-green" id="ftCheck">Cek Jawaban</button>
         </div>
         <div class="feedback" id="ftFeedback" role="status"></div>
@@ -367,7 +424,7 @@ h2{font-size:19px; font-weight:900; margin:0 0 6px;}
           <h1>Mode Kilat</h1>
           <p class="sub">60 detik. Soal acak campuran pilihan ganda dan isian singkat. Jawab bener sebanyak-banyaknya, salah langsung lanjut.</p>
           <div class="stat-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:18px;">
-            <div class="stat-box"><div class="num" id="kilatBestStart">0</div><div class="lbl">Skor terbaik lu</div></div>
+            <div class="stat-box"><div class="num" id="kilatBestStart">0</div><div class="lbl">Skor terbaik kamu</div></div>
             <div class="stat-box"><div class="num">60</div><div class="lbl">Detik</div></div>
           </div>
           <button class="btn btn-yellow" id="kilatStartBtn">Mulai Kilat</button>
@@ -393,7 +450,7 @@ h2{font-size:19px; font-weight:900; margin:0 0 6px;}
     <!-- ============ PROFIL ============ -->
     <section class="view" id="view-profile">
       <h1>Profil</h1>
-      <p class="sub">Soal progres lu, jujur apa adanya dari HP ini.</p>
+      <p class="sub">Soal progres kamu, jujur apa adanya dari HP ini.</p>
       <div class="profile-card">
         <div class="avatar">F</div>
         <h2>Dibuat oleh Faiz</h2>
@@ -401,7 +458,7 @@ h2{font-size:19px; font-weight:900; margin:0 0 6px;}
           <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
           github.com/faizanovansa
         </a>
-        <p>App latihan ini gw bikin buat persiapan Lomba Ranking 1 hari Senin, 7 Desember 2026. Semua soalnya asli dari materi lomba, 176 soal.</p>
+        <p>App latihan ini aku bikin buat persiapan Lomba Ranking 1 hari Senin, 7 Desember 2026. Semua soalnya asli dari materi lomba, 176 soal.</p>
       </div>
       <div class="stat-list">
         <div class="stat-row"><span class="k">Total XP</span><span class="v" id="profXp">0</span></div>
@@ -507,12 +564,18 @@ const CAT_ICONS = [
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><rect x="5" y="2.8" width="14" height="18.4" rx="2.2"/><path d="M8.4 6.8h7.2"/><path d="M8.4 12h.02M12 12h.02M15.6 12h.02M8.4 15.6h.02M12 15.6h.02M15.6 15.6h.02" stroke-width="2.8"/></svg>',
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6.2 6.2 0 0 0-3.6 11.2c.7.55 1.05 1.15 1.15 2.05h4.9c.1-.9.45-1.5 1.15-2.05A6.2 6.2 0 0 0 12 3z"/><path d="M9.7 19.4h4.6"/><path d="M10.6 22h2.8"/></svg>'
 ];
-const PRAISE = ["Gokil, lanjut!", "Mantap, gas terus!", "Bener! Otak lu jalan.", "Nice, lanjut lagi!", "Solid! Kayak gini terus."];
-const PRAISE_SUB = ["Jawaban lu tepat.", "Pas banget.", "Nggak salah pilih.", "Emang lagi on fire lu."];
+const PRAISE = ["Gokil, lanjut!", "Mantap, gas terus!", "Bener! Otak kamu jalan.", "Nice, lanjut lagi!", "Solid! Kayak gini terus."];
+const PRAISE_SUB = ["Jawaban kamu tepat.", "Pas banget.", "Nggak salah pilih.", "Emang lagi on fire, kamu."];
 
 /* ================= CHROME (top bar) ================= */
 function refreshChrome(){
-  $("xpTop").textContent = S.xp;
+  const xpEl = $("xpTop");
+  const prevXp = parseInt(xpEl.textContent || "0", 10) || 0;
+  xpEl.textContent = S.xp;
+  if(S.xp > prevXp){
+    const pill = document.querySelector(".xp-pill");
+    if(pill){ pill.classList.remove("pop"); void pill.offsetWidth; pill.classList.add("pop"); }
+  }
   $("muteBtn").innerHTML = S.muted ? SVG_SND_OFF : SVG_SND_ON;
   $("muteBtn").setAttribute("aria-label", S.muted ? "Nyalakan suara" : "Matikan suara");
   $("profMuteBtn").textContent = "Suara: " + (S.muted ? "Mati" : "Nyala");
@@ -526,8 +589,22 @@ $("profMuteBtn").addEventListener("click", toggleMute);
 
 /* ================= VIEW SWITCHING ================= */
 const VIEW_IDS = { map:"view-map", quiz:"view-quiz", flash:"view-flash", kilat:"view-kilat", profile:"view-profile" };
+let lastView = "map";
+const NAV_ORDER = ["map", "flash", "kilat", "profile"];
 function show(view){
-  Object.keys(VIEW_IDS).forEach(function(k){ $(VIEW_IDS[k]).classList.toggle("active", k === view); });
+  let anim = "anim-fade";
+  if(view === "quiz") anim = "anim-up";
+  else if(lastView !== "quiz" && view !== lastView && NAV_ORDER.indexOf(view) !== -1 && NAV_ORDER.indexOf(lastView) !== -1){
+    anim = NAV_ORDER.indexOf(view) > NAV_ORDER.indexOf(lastView) ? "anim-next" : "anim-prev";
+  }
+  Object.keys(VIEW_IDS).forEach(function(k){
+    const el = $(VIEW_IDS[k]);
+    const on = k === view;
+    el.classList.toggle("active", on);
+    el.classList.remove("anim-fade", "anim-next", "anim-prev", "anim-up");
+    if(on){ void el.offsetWidth; el.classList.add(anim); }
+  });
+  lastView = view;
   document.querySelectorAll(".nav-btn").forEach(function(b){
     b.classList.toggle("active", b.dataset.nav === view || (view === "quiz" && b.dataset.nav === "map"));
   });
@@ -580,6 +657,7 @@ function renderMap(){
     const unlocked = i === 0 || (S.stars[LESSONS[i - 1].cat] || 0) > 0;
     const wrap = document.createElement("div");
     wrap.className = "node-wrap " + OFFSETS[i];
+    wrap.style.animationDelay = (i * 70) + "ms";
     let starsHtml = '<div class="stars" role="img" aria-label="Bintang ' + stars + ' dari 3">';
     for(let sIdx = 1; sIdx <= 3; sIdx++) starsHtml += starSvg(sIdx <= stars);
     starsHtml += "</div>";
@@ -591,6 +669,7 @@ function renderMap(){
       '<div class="node-title">' + esc(les.cat) + "</div>" +
       '<div class="node-meta">' + les.questions.length + " soal pilihan ganda" + (unlocked ? "" : " · Selesaiin yang sebelumnya dulu") + "</div>" +
       starsHtml;
+    wrap.querySelector(".node").style.animationDelay = (i * 70 + 40) + "ms";
     if(unlocked){
       wrap.querySelector(".node").addEventListener("click", function(){ playSfx("click"); startLesson(i); });
     }
@@ -599,7 +678,7 @@ function renderMap(){
   $("mapProgressChip").textContent = done + " dari 5 pelajaran selesai";
   $("mapComboChip").textContent = "Combo terbaik: " + S.bestCombo;
   const n = S.wrong.length;
-  $("reviewDesc").textContent = n === 0 ? "Belum ada soal yang salah. Gas main dulu." : n + " soal pernah lu jawab salah. Ulangi sampe bener semua.";
+  $("reviewDesc").textContent = n === 0 ? "Belum ada soal yang salah. Gas main dulu." : n + " soal pernah kamu jawab salah. Ulangi sampe bener semua.";
   $("reviewBtn").disabled = n === 0;
   const badge = $("wrongBadge");
   if(n > 0){ badge.textContent = n; badge.classList.remove("hidden"); } else { badge.classList.add("hidden"); }
@@ -635,7 +714,11 @@ function renderHearts(){
 }
 function updateComboTag(){
   const tag = $("comboTag");
-  if(Q && Q.combo >= 2){ tag.classList.add("show"); $("comboText").textContent = "Combo x" + Q.combo; }
+  if(Q && Q.combo >= 2){
+    const changed = $("comboText").textContent !== "Combo x" + Q.combo;
+    tag.classList.add("show"); $("comboText").textContent = "Combo x" + Q.combo;
+    if(changed){ tag.classList.remove("pop"); void tag.offsetWidth; tag.classList.add("pop"); }
+  }
   else tag.classList.remove("show");
 }
 function renderQuizQ(){
@@ -645,7 +728,9 @@ function renderQuizQ(){
   $("quizProgress").style.width = (Q.idx / Q.list.length * 100) + "%";
   $("quizCount").textContent = "Soal " + (Q.idx + 1) + " dari " + Q.list.length;
   $("quizCat").textContent = q.category + (Q.mode === "review" ? " · Ulangi yang Salah" : "");
-  $("quizQ").textContent = cleanT(q.question);
+  const qq = $("quizQ");
+  qq.textContent = cleanT(q.question);
+  qq.classList.remove("q-anim"); void qq.offsetWidth; qq.classList.add("q-anim");
   renderHearts(); updateComboTag();
   const fb = $("quizFeedback");
   fb.className = "feedback"; fb.innerHTML = "";
@@ -659,6 +744,7 @@ function renderQuizQ(){
       const b = document.createElement("button");
       b.className = "opt";
       b.innerHTML = '<span class="opt-key">' + "ABCD"[pos] + '</span><span>' + esc(q.options[origIdx]) + "</span>";
+      b.style.animationDelay = (pos * 60) + "ms";
       b.addEventListener("click", function(){ pickQuizOption(pos, b); });
       opts.appendChild(b);
     });
@@ -693,7 +779,7 @@ function settleQuiz(correct, q){
     fb.className = "feedback show good";
     let html = fbHead(CHECK_SVG, pick(PRAISE));
     if(Q.mode === "lesson") html += "<p>+" + gain + " XP. " + pick(PRAISE_SUB) + (Q.combo >= 2 ? " Combo x" + Q.combo + " jalan terus." : "") + "</p>";
-    else html += "<p>Bener. Soal ini keluar dari daftar salah lu.</p>";
+    else html += "<p>Bener. Soal ini keluar dari daftar salah kamu.</p>";
     html += nextBtn(isLastStep() ? "Lihat Hasil" : "Lanjut");
     fb.innerHTML = html;
   } else {
@@ -711,6 +797,7 @@ function settleQuiz(correct, q){
     fb.innerHTML = html;
   }
   save(); refreshChrome(); renderHearts(); updateComboTag();
+  if(!correct && Q.mode === "lesson"){ const he = $("quizHearts"); he.classList.remove("shake"); void he.offsetWidth; he.classList.add("shake"); }
   fb.querySelector("[data-next]").addEventListener("click", function(){ playSfx("click"); nextQuizStep(); });
   fb.scrollIntoView({ behavior:"auto", block:"start" });
 }
@@ -780,7 +867,7 @@ function finishLesson(success){
       retryBtn + mapBtn);
   } else {
     playSfx("wrong");
-    res.innerHTML = resultShell("#ffdfe0", "#ff4b4b", heartSvg(true), "Hati lu abis.",
+    res.innerHTML = resultShell("#ffdfe0", "#ff4b4b", heartSvg(true), "Hati kamu abis.",
       '<p class="sub">Pelajaran ' + esc(Q.cat) + " belum beres. Santai, ulangi aja, soalnya tetep sama.</p>",
       '<div class="stat-grid"><div class="stat-box"><div class="num" style="color:var(--yellow-dark);">+' + Q.xpGain + '</div><div class="lbl">XP didapat</div></div>' +
       '<div class="stat-box"><div class="num">' + S.bestCombo + '</div><div class="lbl">Combo terbaik</div></div></div>',
@@ -799,7 +886,7 @@ function finishReview(){
   const fixed = Q.startCount - remaining;
   playSfx("win"); confetti();
   res.innerHTML = resultShell("#f2fde9", "#46a302", CHECK_SVG, remaining === 0 ? "Bersih semua!" : "Sesi beres.",
-    '<p class="sub">' + (remaining === 0 ? "Nggak ada lagi soal salah. Lu udah benerin semuanya." : "Masih ada " + remaining + " soal salah. Ulangi lagi kapan aja.") + "</p>",
+    '<p class="sub">' + (remaining === 0 ? "Nggak ada lagi soal salah. Kamu udah benerin semuanya." : "Masih ada " + remaining + " soal salah. Ulangi lagi kapan aja.") + "</p>",
     '<div class="stat-grid"><div class="stat-box"><div class="num" style="color:var(--green-dark);">' + fixed + '</div><div class="lbl">Soal dibenerin</div></div>' +
     '<div class="stat-box"><div class="num">' + remaining + '</div><div class="lbl">Sisa soal salah</div></div></div>',
     (remaining > 0 ? '<button class="btn btn-green" id="resAgain">Ulangi Lagi</button>' : "") + '<button class="btn btn-ghost" id="resMap">Kembali ke Peta</button>');
@@ -832,6 +919,11 @@ function buildDeck(){
   F.idx = 0; F.flipped = false; F.answered = false;
 }
 function flashQ(){ return F.deck[F.idx % F.deck.length]; }
+function animateCard(){
+  const w = document.querySelector(".flash-wrap");
+  if(!w) return;
+  w.classList.remove("card-in"); void w.offsetWidth; w.classList.add("card-in");
+}
 function renderFlash(){
   if(!F.deck.length) buildDeck();
   const q = flashQ();
@@ -853,6 +945,7 @@ $("flashNext").addEventListener("click", function(){
   playSfx("click");
   F.idx = (F.idx + 1) % F.deck.length;
   F.flipped = false;
+  animateCard();
   renderFlash();
 });
 $("flashShuffle").addEventListener("click", function(){
@@ -899,7 +992,7 @@ $("ftCheck").addEventListener("click", function(){
   if(normAns(inp.value) === normAns(q.answer)){
     playSfx("correct");
     fb.className = "feedback show good";
-    fb.innerHTML = fbHead(CHECK_SVG, pick(PRAISE)) + "<p>Nice, hafalan lu nempel.</p>" + btnHtml;
+    fb.innerHTML = fbHead(CHECK_SVG, pick(PRAISE)) + "<p>Nice, hafalan kamu nempel.</p>" + btnHtml;
   } else {
     addWrong(q.id);
     playSfx("wrong");
@@ -969,7 +1062,9 @@ function nextKilatQ(){
   K.lastId = q.id;
   K.current = q; K.lock = false;
   $("kilatCat").textContent = q.category + (q.type === "mc" ? " · Pilihan Ganda" : " · Isian Singkat");
-  $("kilatQ").textContent = cleanT(q.question);
+  const kq = $("kilatQ");
+  kq.textContent = cleanT(q.question);
+  kq.classList.remove("q-anim"); void kq.offsetWidth; kq.classList.add("q-anim");
   const opts = $("kilatOptions"), tz = $("kilatTypeZone");
   if(q.type === "mc"){
     tz.classList.add("hidden");
@@ -980,6 +1075,7 @@ function nextKilatQ(){
       const b = document.createElement("button");
       b.className = "opt";
       b.innerHTML = '<span class="opt-key">' + "ABCD"[pos] + '</span><span>' + esc(q.options[origIdx]) + "</span>";
+      b.style.animationDelay = (pos * 45) + "ms";
       b.addEventListener("click", function(){ answerKilatMC(pos, b); });
       opts.appendChild(b);
     });
@@ -1044,7 +1140,7 @@ function finishKilat(){
   res.innerHTML = resultShell("#fff3d6", "#e0a800",
     '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 9.5h-6.5L13 2z"/></svg>',
     "Waktu abis!",
-    '<p class="sub">' + (isBest && K.score > 0 ? "Rekor baru buat lu. Gokil." : "Segitu dulu. Coba lagi, siapa tau lebih kenceng.") + "</p>",
+    '<p class="sub">' + (isBest && K.score > 0 ? "Rekor baru buat kamu. Gokil." : "Segitu dulu. Coba lagi, siapa tau lebih kenceng.") + "</p>",
     '<div class="stat-grid"><div class="stat-box"><div class="num" style="color:var(--green-dark);">' + K.score + '</div><div class="lbl">Jawaban benar</div></div>' +
     '<div class="stat-box"><div class="num" style="color:var(--yellow-dark);">' + S.kilatBest + '</div><div class="lbl">Skor terbaik</div></div></div>',
     '<button class="btn btn-yellow" id="kilatAgain">Main Lagi</button><button class="btn btn-ghost" id="kilatBack">Balik ke Menu Kilat</button>');
@@ -1095,6 +1191,23 @@ buildDeck();
 renderFlash();
 renderKilatStart();
 renderProfile();
+
+/* ================= SPLASH ================= */
+(function(){
+  let sp = $("splash");
+  if(!sp) return;
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduce){ sp.parentNode.removeChild(sp); return; }
+  let gone = false;
+  function hideSplash(){
+    if(gone || !sp) return;
+    gone = true;
+    sp.classList.add("hide");
+    setTimeout(function(){ if(sp && sp.parentNode) sp.parentNode.removeChild(sp); sp = null; }, 500);
+  }
+  setTimeout(hideSplash, 950);
+  sp.addEventListener("click", hideSplash);
+})();
 </script>
 </body>
 </html>
